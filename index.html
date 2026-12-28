@@ -1,0 +1,1150 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Python 文字查找 · 个性化工作台</title>
+<style>
+  :root {
+    --bg: #f4f6fc;
+    --bg-pattern: radial-gradient(circle at 12% 8%, rgba(79,99,231,.07), transparent 32%),
+                  radial-gradient(circle at 88% 12%, rgba(168,85,247,.06), transparent 30%);
+    --card: #ffffff;
+    --card-soft: #fafbfe;
+    --border: #e5e9f2;
+    --border-strong: #d5dceb;
+    --text: #1e2436;
+    --text-sub: #68738f;
+    --text-muted: #98a2b8;
+    --primary: #4f63e7;
+    --primary-rgb: 79, 99, 231;
+    --primary-soft: #eef1ff;
+    --accent: #f59e0b;
+    --accent-soft: #fff6e5;
+    --success: #16a34a;
+    --success-soft: #eafbf1;
+    --danger: #e11d48;
+    --danger-soft: #fff0f3;
+    --term-bg: #1e1e1e;
+    --term-text: #d4d4d4;
+    --term-head: #252526;
+    --shadow: 0 4px 18px rgba(30, 40, 80, .05);
+    --shadow-lg: 0 14px 36px rgba(30, 40, 80, .12);
+    --radius: 14px;
+    --gap: 14px;
+    --font-scale: 1;
+  }
+  body[data-theme="violet"] {
+    --bg: #f7f4ff;
+    --bg-pattern: radial-gradient(circle at 10% 10%, rgba(147,51,234,.10), transparent 34%),
+                  radial-gradient(circle at 90% 20%, rgba(236,72,153,.07), transparent 30%);
+    --primary: #8b5cf6; --primary-rgb: 139, 92, 246; --primary-soft: #f3edff;
+    --accent: #ec4899; --accent-soft: #fdf0f7;
+  }
+  body[data-theme="forest"] {
+    --bg: #f2f8f4;
+    --bg-pattern: radial-gradient(circle at 12% 8%, rgba(16,185,129,.10), transparent 34%),
+                  radial-gradient(circle at 88% 18%, rgba(101,163,13,.07), transparent 30%);
+    --primary: #0d9488; --primary-rgb: 13, 148, 136; --primary-soft: #e6f7f4;
+    --accent: #d97706; --accent-soft: #fff5e6;
+  }
+  body[data-theme="sunset"] {
+    --bg: #fff8f2;
+    --bg-pattern: radial-gradient(circle at 10% 10%, rgba(249,115,22,.10), transparent 34%),
+                  radial-gradient(circle at 90% 15%, rgba(244,63,94,.07), transparent 30%);
+    --primary: #ea580c; --primary-rgb: 234, 88, 12; --primary-soft: #fff0e6;
+    --accent: #e11d48; --accent-soft: #fff0f3;
+  }
+  body[data-theme="night"] {
+    --bg: #0f1422;
+    --bg-pattern: radial-gradient(circle at 12% 8%, rgba(99,102,241,.16), transparent 36%),
+                  radial-gradient(circle at 88% 16%, rgba(168,85,247,.10), transparent 32%);
+    --card: #192032; --card-soft: #1e263b;
+    --border: #2c3651; --border-strong: #3b4766;
+    --text: #e8ecf8; --text-sub: #a2adc9; --text-muted: #6f7b9c;
+    --primary: #7c8cff; --primary-rgb: 124, 140, 255; --primary-soft: #262e50;
+    --accent: #fbbf24; --accent-soft: #3a2f1c;
+    --success: #4ade80; --success-soft: #173326;
+    --danger: #fb7185; --danger-soft: #3b1e2b;
+    --term-bg: #101522; --term-head: #1a2236;
+    --shadow: 0 4px 18px rgba(0,0,0,.25); --shadow-lg: 0 14px 36px rgba(0,0,0,.4);
+  }
+  body[data-density="compact"] { --gap: 10px; --font-scale: .92; }
+  body[data-density="compact"] .card-body { padding: 12px; }
+  body[data-density="compact"] .card-head { padding: 9px 12px; }
+  body[data-density="compact"] textarea { min-height: 110px; }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: var(--bg); background-image: var(--bg-pattern);
+    background-attachment: fixed;
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    font-size: calc(14px * var(--font-scale)); line-height: 1.6; -webkit-font-smoothing: antialiased;
+    transition: background .25s, color .25s;
+  }
+  .wrap { max-width: 1360px; margin: 0 auto; padding: 24px 22px 60px; }
+
+  /* 顶部 */
+  .header { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 14px; }
+  .title-row { display: flex; align-items: center; gap: 13px; }
+  .logo {
+    width: 46px; height: 46px; border-radius: 13px; flex: none;
+    background: linear-gradient(135deg, rgb(var(--primary-rgb)), color-mix(in srgb, rgb(var(--primary-rgb)) 60%, #ec4899));
+    color: #fff; display: grid; place-items: center; font-family: Consolas, monospace; font-weight: 800; font-size: 18px;
+    box-shadow: 0 8px 20px rgba(var(--primary-rgb), .3); letter-spacing: -.5px;
+  }
+  h1 { margin: 0; font-size: 22px; letter-spacing: -.3px; font-weight: 750; }
+  .subtitle { margin: 2px 0 0; color: var(--text-sub); font-size: 12.5px; }
+  .server-status {
+    display: inline-flex; align-items: center; gap: 8px; padding: 7px 13px; border-radius: 999px;
+    background: var(--card); border: 1px solid var(--border); font-size: 12.5px; color: var(--text-sub);
+    box-shadow: var(--shadow);
+  }
+  .server-status .led { width: 8px; height: 8px; border-radius: 50%; background: var(--text-muted); }
+  .server-status.online .led { background: var(--success); box-shadow: 0 0 0 4px rgba(22,163,74,.15); }
+  .server-status.offline .led { background: var(--danger); box-shadow: 0 0 0 4px rgba(225,29,72,.15); }
+  .server-status b { color: var(--text); font-weight: 650; }
+
+  /* 个性化工具栏 */
+  .toolbar {
+    display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+    background: var(--card); border: 1px solid var(--border); border-radius: 13px;
+    padding: 10px 14px; margin-bottom: 14px; box-shadow: var(--shadow);
+  }
+  .tb-group { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .tb-label { font-size: 11.5px; color: var(--text-muted); font-weight: 600; letter-spacing: .3px; margin-right: 2px; }
+  .tb-sep { width: 1px; height: 22px; background: var(--border); }
+  .theme-dot {
+    width: 22px; height: 22px; border-radius: 50%; border: 2px solid transparent; cursor: pointer;
+    transition: transform .15s, box-shadow .15s; position: relative;
+  }
+  .theme-dot:hover { transform: scale(1.14); }
+  .theme-dot.active { border-color: var(--text); box-shadow: 0 0 0 2px var(--card), 0 0 0 4px var(--border-strong); }
+  .tb-btn {
+    border: 1px solid var(--border); background: var(--card-soft); color: var(--text-sub);
+    border-radius: 8px; padding: 5px 10px; font-size: 12px; cursor: pointer; font-family: inherit;
+    transition: all .15s; white-space: nowrap;
+  }
+  .tb-btn:hover { border-color: rgb(var(--primary-rgb)); color: rgb(var(--primary-rgb)); }
+  .tb-btn.active { background: var(--primary-soft); border-color: rgb(var(--primary-rgb)); color: rgb(var(--primary-rgb)); font-weight: 650; }
+  .color-pick { width: 26px; height: 24px; border: 1px solid var(--border); border-radius: 7px; padding: 1px; background: var(--card); cursor: pointer; }
+  .tb-spacer { flex: 1; }
+  .custom-hint { font-size: 11.5px; color: var(--text-muted); }
+
+  /* 执行链路 */
+  .flow {
+    display: flex; align-items: center; gap: 9px; flex-wrap: wrap;
+    background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+    padding: 10px 15px; margin-bottom: 16px; box-shadow: var(--shadow); font-size: 12.5px;
+  }
+  .flow-node { display: inline-flex; align-items: center; gap: 6px; color: var(--text-sub); }
+  .flow-node b { color: var(--text); font-weight: 650; }
+  .flow-node .fn {
+    font-family: Consolas, monospace; font-size: 11.5px; background: var(--primary-soft);
+    color: rgb(var(--primary-rgb)); padding: 2px 7px; border-radius: 6px;
+  }
+  .flow-arrow { color: var(--text-muted); }
+  .flow-state { margin-left: auto; font-family: Consolas, monospace; font-size: 11.5px; color: var(--text-muted); }
+  .flow-state.busy { color: var(--accent); font-weight: 650; }
+
+  /* 可拖拽的模块网格 */
+  .board { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr); gap: 18px; align-items: start; }
+  body[data-layout="single"] .board { grid-template-columns: minmax(0, 1fr); }
+  .col { display: flex; flex-direction: column; gap: var(--gap); min-width: 0; min-height: 120px; border-radius: 14px; transition: background .15s, outline .15s; }
+  .col.drop-hover { background: rgba(var(--primary-rgb), .06); outline: 2px dashed rgba(var(--primary-rgb), .35); outline-offset: 4px; }
+  .col-label {
+    display: flex; align-items: center; justify-content: space-between;
+    font-size: 11px; color: var(--text-muted); padding: 0 4px 2px; letter-spacing: .5px; font-weight: 600;
+  }
+  body[data-layout="single"] .col-label { display: none; }
+
+  .card {
+    background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+    box-shadow: var(--shadow); overflow: hidden; position: relative;
+    transition: box-shadow .18s, border-color .18s, transform .18s;
+  }
+  .card:hover { box-shadow: var(--shadow-lg); border-color: var(--border-strong); }
+  .card.dragging { opacity: .45; transform: scale(.985); }
+  .card.drop-before { box-shadow: 0 -3px 0 rgb(var(--primary-rgb)), var(--shadow); }
+  .card.drop-after { box-shadow: 0 3px 0 rgb(var(--primary-rgb)), var(--shadow); }
+
+  .card-head {
+    display: flex; align-items: center; gap: 7px; padding: 12px 14px;
+    border-bottom: 1px solid var(--border); background: var(--card-soft);
+    user-select: none; cursor: default;
+  }
+  .card.collapsed .card-head { border-bottom: none; }
+  .drag-handle {
+    color: var(--text-muted); font-size: 15px; line-height: 1; cursor: grab;
+    padding: 2px 3px; border-radius: 5px; letter-spacing: -2px; flex: none;
+  }
+  .drag-handle:hover { color: rgb(var(--primary-rgb)); background: var(--primary-soft); }
+  .drag-handle:active { cursor: grabbing; }
+  .card-icon {
+    width: 22px; height: 22px; border-radius: 6px; flex: none; display: grid; place-items: center;
+    background: var(--primary-soft); color: rgb(var(--primary-rgb)); font-size: 12px; font-weight: 700;
+  }
+  .card-title { font-weight: 650; font-size: 13.5px; flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .card-sub { font-size: 11px; color: var(--text-muted); font-weight: 400; margin-left: 4px; }
+  .card-tools { display: flex; align-items: center; gap: 4px; flex: none; }
+  .tool-btn {
+    border: 1px solid transparent; background: transparent; color: var(--text-muted);
+    border-radius: 6px; min-width: 24px; height: 24px; padding: 0 5px;
+    font-size: 11px; cursor: pointer; font-family: Consolas, monospace; transition: all .15s;
+  }
+  .tool-btn:hover { background: var(--primary-soft); color: rgb(var(--primary-rgb)); border-color: rgba(var(--primary-rgb), .25); }
+  .tool-btn.size-btn { font-weight: 700; }
+  .tool-btn.fold-btn { font-size: 13px; transition: transform .2s; }
+  .card.collapsed .tool-btn.fold-btn { transform: rotate(-90deg); }
+  .card-body { padding: 16px; overflow-y: auto; max-height: var(--body-max, 460px); transition: max-height .12s; }
+  .card[data-size="s"] { --body-max: 185px; }
+  .card[data-size="m"] { --body-max: 460px; }
+  .card[data-size="l"] { --body-max: 1400px; }
+  .card.collapsed .card-body, .card.collapsed .resize-handle { display: none; }
+  .resize-handle {
+    height: 7px; cursor: ns-resize; background: transparent; position: relative;
+    border-top: 1px dashed transparent;
+  }
+  .resize-handle:hover, .resize-handle.resizing { background: rgba(var(--primary-rgb), .09); border-top-color: rgba(var(--primary-rgb), .3); }
+  .resize-handle::after {
+    content: ""; position: absolute; left: 50%; top: 2px; transform: translateX(-50%);
+    width: 34px; height: 2px; border-radius: 2px; background: var(--border-strong);
+  }
+
+  .hint { color: var(--text-sub); font-size: 12px; }
+  .label-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 7px; flex-wrap: wrap; }
+  label.field-label { font-weight: 600; font-size: 13px; }
+  .code-tag { font-family: Consolas, monospace; font-size: 11px; color: rgb(var(--primary-rgb)); background: var(--primary-soft); padding: 2px 7px; border-radius: 6px; }
+  textarea, input[type="text"] {
+    width: 100%; border: 1px solid var(--border-strong); border-radius: 10px;
+    background: var(--card); color: var(--text); font-family: inherit; font-size: calc(14px * var(--font-scale));
+    padding: 10px 12px; outline: none; transition: border-color .15s, box-shadow .15s;
+  }
+  textarea { min-height: 140px; resize: vertical; line-height: 1.8; }
+  textarea:focus, input[type="text"]:focus { border-color: rgb(var(--primary-rgb)); box-shadow: 0 0 0 3px rgba(var(--primary-rgb), .13); }
+  textarea::placeholder, input::placeholder { color: var(--text-muted); }
+  .search-row { display: flex; gap: 9px; align-items: center; }
+  .search-row input { flex: 1; }
+  .presets { display: flex; gap: 6px; flex-wrap: wrap; }
+  .chip-btn {
+    border: 1px solid var(--border); background: var(--card); color: var(--text-sub);
+    border-radius: 999px; padding: 3px 10px; font-size: 11.5px; cursor: pointer; transition: all .15s;
+  }
+  .chip-btn:hover { border-color: rgb(var(--primary-rgb)); color: rgb(var(--primary-rgb)); background: var(--primary-soft); }
+  .mode-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 7px; }
+  .mode-btn {
+    border: 1px solid var(--border-strong); border-radius: 10px; background: var(--card);
+    color: var(--text-sub); padding: 8px 5px; cursor: pointer; text-align: center;
+    font-family: inherit; transition: all .15s; display: flex; flex-direction: column; gap: 3px;
+  }
+  .mode-btn b { font-size: 12.5px; color: var(--text); }
+  .mode-btn small { font-size: 10px; color: var(--text-muted); line-height: 1.25; }
+  .mode-btn:hover { border-color: rgb(var(--primary-rgb)); background: var(--primary-soft); }
+  .mode-btn.active { border-color: rgb(var(--primary-rgb)); background: var(--primary-soft); box-shadow: 0 0 0 2px rgba(var(--primary-rgb), .12); }
+  .mode-btn.active b { color: rgb(var(--primary-rgb)); }
+  .mode-note { margin-top: 9px; font-size: 11.5px; color: var(--text-sub); background: var(--card-soft); border-left: 3px solid rgb(var(--primary-rgb)); padding: 6px 10px; border-radius: 0 7px 7px 0; }
+  .src-tabs { display: flex; gap: 6px; margin-bottom: 9px; }
+  .src-tab { border: 1px solid var(--border); background: var(--card); color: var(--text-sub); border-radius: 7px; padding: 3px 10px; font-size: 11.5px; cursor: pointer; font-family: Consolas, monospace; }
+  .src-tab.active { background: var(--primary-soft); border-color: rgb(var(--primary-rgb)); color: rgb(var(--primary-rgb)); font-weight: 650; }
+  .src-pane[hidden] { display: none; }
+  @media (max-width: 760px) { .mode-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .mode-btn:last-child { grid-column: span 2; } }
+  .options { display: flex; align-items: center; gap: 15px; flex-wrap: wrap; margin-top: 13px; padding-top: 12px; border-top: 1px dashed var(--border); }
+  .opt { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; font-size: 12.5px; color: var(--text-sub); user-select: none; }
+  .opt input { accent-color: rgb(var(--primary-rgb)); width: 15px; height: 15px; cursor: pointer; margin: 0; }
+  .actions { display: flex; gap: 9px; margin-top: 14px; flex-wrap: wrap; }
+  .btn {
+    border: 1px solid transparent; border-radius: 10px; padding: 9px 16px;
+    font-size: 13.5px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center;
+    gap: 7px; transition: all .15s; font-family: inherit;
+  }
+  .btn-primary { background: rgb(var(--primary-rgb)); color: #fff; box-shadow: 0 4px 12px rgba(var(--primary-rgb), .26); }
+  .btn-primary:hover { filter: brightness(1.07); transform: translateY(-1px); }
+  .btn-primary:disabled { opacity: .65; cursor: wait; transform: none; }
+  .btn-ghost { background: var(--card); border-color: var(--border-strong); color: var(--text-sub); }
+  .btn-ghost:hover { border-color: rgb(var(--primary-rgb)); color: rgb(var(--primary-rgb)); }
+  .btn-sm { padding: 4px 10px; font-size: 11.5px; border-radius: 8px; }
+  kbd { font-family: Consolas, monospace; font-size: 11px; background: rgba(255,255,255,.2); padding: 1px 5px; border-radius: 4px; }
+  .payload {
+    margin-top: 12px; border: 1px solid var(--border); border-radius: 9px; background: var(--card-soft);
+    padding: 8px 11px; font-family: Consolas, monospace; font-size: 11.5px; color: var(--text-sub);
+    white-space: pre-wrap; word-break: break-all;
+  }
+  .payload b { color: rgb(var(--primary-rgb)); }
+
+  .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .stat { border: 1px solid var(--border); border-radius: 11px; padding: 11px 13px; background: var(--card-soft); }
+  .stat-label { font-size: 11.5px; color: var(--text-sub); }
+  .stat-label code { font-size: 10.5px; }
+  .stat-value { font-size: 25px; font-weight: 750; line-height: 1.35; margin-top: 2px; font-family: Consolas, monospace; }
+  .stat-value.hit { color: rgb(var(--primary-rgb)); }
+  .stat-value.none { color: var(--text-muted); }
+  .stat-value.warn { color: var(--danger); }
+  .status-pill { display: inline-flex; align-items: center; gap: 5px; font-size: 11.5px; padding: 3px 9px; border-radius: 999px; font-weight: 650; }
+  .status-pill.ok { background: var(--success-soft); color: var(--success); }
+  .status-pill.empty { background: var(--accent-soft); color: var(--accent); }
+  .status-pill.miss { background: var(--danger-soft); color: var(--danger); }
+  .status-pill.loading { background: var(--primary-soft); color: rgb(var(--primary-rgb)); }
+  .dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+  .meta-line { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 9px; font-size: 11px; color: var(--text-muted); font-family: Consolas, monospace; }
+
+  .pos-list { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 12px; min-height: 30px; align-items: center; }
+  .pos-chip {
+    border: 1px solid rgba(var(--primary-rgb), .3); background: var(--primary-soft); color: rgb(var(--primary-rgb));
+    font-family: Consolas, monospace; font-size: 12.5px; font-weight: 700;
+    padding: 3px 10px; border-radius: 8px; cursor: pointer; transition: all .15s;
+  }
+  .pos-chip:hover, .pos-chip.active { background: rgb(var(--primary-rgb)); color: #fff; border-color: rgb(var(--primary-rgb)); transform: translateY(-1px); }
+  .pos-empty { color: var(--text-muted); font-size: 12.5px; }
+  .pos-note { margin-top: 8px; font-size: 11.5px; color: var(--text-sub); }
+  .warn-note {
+    margin-top: 9px; padding: 8px 11px; border-radius: 8px; font-size: 12px;
+    background: var(--accent-soft); border: 1px solid rgba(245,158,11,.35); color: var(--accent);
+  }
+  .preview {
+    border: 1px solid var(--border); border-radius: 10px; padding: 13px 14px;
+    background: var(--card-soft); min-height: 76px; white-space: pre-wrap; word-break: break-word; line-height: 2.1; font-size: 14.5px;
+  }
+  .preview .hit { background: var(--accent-soft); color: var(--accent); font-weight: 650; cursor: pointer; transition: background .15s; }
+  .preview .hit-start { border-left: 2px solid var(--accent); }
+  .preview .hit-end { border-right: 2px solid var(--accent); border-radius: 0 3px 3px 0; }
+  .preview .hit.active, .preview .hit:hover { background: rgba(var(--primary-rgb), .18); color: rgb(var(--primary-rgb)); }
+  .hit-idx {
+    display: inline-block; font-family: Consolas, monospace; font-size: 10px; font-weight: 700;
+    color: #fff; background: rgb(var(--primary-rgb)); border-radius: 4px; padding: 0 4px;
+    margin-right: 1px; vertical-align: 1px; line-height: 1.5; cursor: pointer;
+  }
+  .hit-idx:hover, .hit-idx.active { filter: brightness(1.2); }
+
+  .terminal { background: var(--term-bg); color: var(--term-text); font-family: Consolas, "Courier New", monospace; font-size: 12.5px; border-radius: 0 0 13px 13px; }
+  .term-head { display: flex; align-items: center; justify-content: space-between; padding: 9px 13px; background: var(--term-head); border-bottom: 1px solid rgba(255,255,255,.07); }
+  .dots { display: flex; gap: 6px; }
+  .dots i { width: 9px; height: 9px; border-radius: 50%; display: block; }
+  .dots i:nth-child(1) { background: #ff5f56; }
+  .dots i:nth-child(2) { background: #ffbd2e; }
+  .dots i:nth-child(3) { background: #27c93f; }
+  .term-title { color: #9d9d9d; font-size: 11.5px; }
+  .term-body { padding: 12px 14px; min-height: 100px; white-space: pre-wrap; word-break: break-all; line-height: 1.85; }
+  .t-prompt { color: #4ec9b0; }
+  .t-input { color: #ce9178; }
+  .t-out { color: #d4d4d4; }
+  .t-empty { color: #f48771; }
+  .t-num { color: #b5cea8; font-weight: 700; }
+  .t-list { color: #c586c0; }
+  .term-copy { background: #333; color: #ccc; border: 1px solid #4a4a4a; border-radius: 6px; padding: 3px 9px; font-size: 11px; cursor: pointer; }
+  .term-copy:hover { background: #4a4a4a; color: #fff; }
+
+  .table-scroll { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 12px; font-family: Consolas, monospace; }
+  th, td { padding: 7px 10px; text-align: left; border-bottom: 1px solid var(--border); white-space: nowrap; }
+  th { background: var(--card-soft); color: var(--text-sub); font-weight: 600; font-size: 11px; }
+  tr:last-child td { border-bottom: none; }
+  tr.break-row { background: var(--danger-soft); color: var(--danger); }
+  td .ok-val { color: var(--success); font-weight: 700; }
+  td .add-val { color: rgb(var(--primary-rgb)); font-weight: 700; }
+  .table-empty { padding: 18px; text-align: center; color: var(--text-muted); font-size: 12.5px; }
+  .py-code {
+    background: var(--term-bg); color: #d4d4d4; border-radius: 10px;
+    padding: 12px 14px; overflow-x: auto; font-family: Consolas, monospace;
+    font-size: 12px; line-height: 1.75; border: 1px solid rgba(255,255,255,.08);
+  }
+  .py-k { color: #c586c0; } .py-f { color: #dcdcaa; } .py-s { color: #ce9178; }
+  .py-c { color: #6a9955; } .py-v { color: #9cdcfe; } .py-n { color: #b5cea8; }
+
+  .toast {
+    position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%) translateY(20px);
+    background: #1e2436; color: #fff; padding: 9px 18px; border-radius: 999px;
+    font-size: 13px; opacity: 0; pointer-events: none; transition: all .22s; z-index: 99;
+    box-shadow: var(--shadow-lg);
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  @media (max-width: 920px) {
+    .board, body[data-layout="single"] .board { grid-template-columns: 1fr; }
+    .wrap { padding: 16px 12px 40px; }
+  }
+</style>
+</head>
+<body data-theme="blue" data-density="comfortable" data-layout="dual">
+<div class="wrap">
+  <div class="header">
+    <div class="title-row">
+      <div class="logo">Py</div>
+      <div>
+        <h1>Python 文字查找 · 个性化工作台</h1>
+        <p class="subtitle">后台真实运行 Python 脚本 · 模块可折叠 / 缩放 / 拖拽排序 / 自定义位置与主题</p>
+      </div>
+    </div>
+    <div class="server-status" id="serverStatus"><span class="led"></span><span>正在连接 Python 后端…</span></div>
+  </div>
+
+  <div class="toolbar">
+    <div class="tb-group">
+      <span class="tb-label">主题</span>
+      <button class="theme-dot active" data-theme="blue" style="background:linear-gradient(135deg,#4f63e7,#7c5cf0)" title="晨光蓝"></button>
+      <button class="theme-dot" data-theme="violet" style="background:linear-gradient(135deg,#8b5cf6,#ec4899)" title="暮光紫"></button>
+      <button class="theme-dot" data-theme="forest" style="background:linear-gradient(135deg,#0d9488,#65a30d)" title="森野绿"></button>
+      <button class="theme-dot" data-theme="sunset" style="background:linear-gradient(135deg,#ea580c,#e11d48)" title="暖阳橙"></button>
+      <button class="theme-dot" data-theme="night" style="background:linear-gradient(135deg,#192032,#7c8cff)" title="暗夜黑"></button>
+      <input type="color" class="color-pick" id="accentPick" title="自定义主色调" value="#4f63e7">
+    </div>
+    <div class="tb-sep"></div>
+    <div class="tb-group">
+      <span class="tb-label">布局</span>
+      <button class="tb-btn active" data-layout="dual">双栏</button>
+      <button class="tb-btn" data-layout="single">单栏</button>
+    </div>
+    <div class="tb-sep"></div>
+    <div class="tb-group">
+      <span class="tb-label">密度</span>
+      <button class="tb-btn active" data-density="comfortable">舒适</button>
+      <button class="tb-btn" data-density="compact">紧凑</button>
+    </div>
+    <div class="tb-spacer"></div>
+    <span class="custom-hint">拖动 ⠿ 排序 · 点 S/M/L 调大小 · 拖底边自由缩放 · 点 ⇄ 换栏</span>
+    <button class="tb-btn" id="resetLayout">恢复默认布局</button>
+  </div>
+
+  <div class="flow" id="flowBar">
+    <span class="flow-node"><b>① 浏览器输入</b></span><span class="flow-arrow">→</span>
+    <span class="flow-node"><span class="fn">POST /api/run</span></span><span class="flow-arrow">→</span>
+    <span class="flow-node"><span class="fn" id="engineNode">finder.py</span> 后台 Python 执行</span><span class="flow-arrow">→</span>
+    <span class="flow-node"><b>② 结果渲染</b></span>
+    <span class="flow-state" id="flowState"></span>
+  </div>
+
+  <div class="board" id="board">
+    <div class="col" data-col="left">
+      <div class="col-label"><span>左栏 · 拖入模块可调整位置</span><span>LEFT</span></div>
+    </div>
+    <div class="col" data-col="right">
+      <div class="col-label"><span>右栏 · 拖入模块可调整位置</span><span>RIGHT</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 模块模板（页面加载时按用户保存的布局挂载） ===== -->
+<template id="tpl-input">
+  <section class="card" data-id="input" data-size="m" draggable="true">
+    <div class="card-head">
+      <span class="drag-handle" title="拖动排序">⠿</span>
+      <span class="card-icon">✎</span>
+      <span class="card-title">输入要处理的信息 <span class="card-sub">→ input()</span></span>
+      <div class="card-tools">
+        <button class="tool-btn size-btn" title="切换模块大小（小/中/大）">M</button>
+        <button class="tool-btn move-btn" title="移动到另一栏">⇄</button>
+        <button class="tool-btn fold-btn" title="折叠/展开">▾</button>
+      </div>
+    </div>
+    <div class="card-body">
+      <div class="label-row">
+        <label class="field-label" for="textInput">请输入文字</label>
+        <span class="code-tag">user_input</span>
+      </div>
+      <textarea id="textInput" placeholder="在这里输入一段文字，例如：Python 中的 find 方法用于查找位置……"></textarea>
+      <div class="label-row" style="margin-top:9px;margin-bottom:0">
+        <span class="hint" id="charStat">0 个字符</span>
+        <div class="presets" style="margin:0">
+          <button class="chip-btn" data-sample="demo">示例文本</button>
+          <button class="chip-btn" data-sample="repeat">重叠测试</button>
+          <button class="chip-btn" data-sample="mixed">综合示例</button>
+          <button class="chip-btn" id="clearText">清空</button>
+        </div>
+      </div>
+      <div class="label-row" style="margin-top:15px">
+        <span class="field-label">选择要查找的信息类型</span>
+        <span class="code-tag" id="modeTag">mode = text</span>
+      </div>
+      <div class="mode-grid" id="modeGrid">
+        <button class="mode-btn active" data-mode="text"><b>Aa 文字</b><small>按关键词精确查找</small></button>
+        <button class="mode-btn" data-mode="number"><b>123 数字</b><small>整数·小数·中文数字</small></button>
+        <button class="mode-btn" data-mode="time"><b>T 时间</b><small>日期·时刻·相对时间</small></button>
+        <button class="mode-btn" data-mode="place"><b>@ 地点</b><small>省市·地标·站点</small></button>
+        <button class="mode-btn" data-mode="all"><b>✦ 全部</b><small>三类一起识别</small></button>
+      </div>
+      <div id="keywordArea">
+        <div class="label-row" style="margin-top:15px">
+          <label class="field-label" for="keyInput">请输入要查找的字</label>
+          <span class="code-tag">note1</span>
+        </div>
+        <div class="search-row">
+          <input type="text" id="keyInput" placeholder="支持单个字或一段词，如：find" autocomplete="off">
+          <button class="btn btn-ghost btn-sm" id="clearKey">清空</button>
+        </div>
+      </div>
+      <div class="mode-note" id="modeNote" hidden></div>
+      <div class="options">
+        <label class="opt"><input type="checkbox" id="liveOpt" checked> 输入后自动调用 Python</label>
+        <span class="hint">也可点按钮或按 Ctrl+Enter</span>
+      </div>
+      <div class="actions">
+        <button class="btn btn-primary" id="runBtn">▶ 运行 Python <kbd>Ctrl+Enter</kbd></button>
+        <button class="btn btn-ghost" id="copyOutBtn">复制输出</button>
+      </div>
+      <div class="payload" id="payloadBox"></div>
+    </div>
+    <div class="resize-handle" title="拖动调整高度，双击恢复预设"></div>
+  </section>
+</template>
+
+<template id="tpl-preview">
+  <section class="card" data-id="preview" data-size="m" draggable="true">
+    <div class="card-head">
+      <span class="drag-handle" title="拖动排序">⠿</span>
+      <span class="card-icon">✦</span>
+      <span class="card-title">命中位置可视化 <span class="card-sub">按 Python 返回结果标注</span></span>
+      <div class="card-tools">
+        <button class="tool-btn size-btn" title="切换模块大小">M</button>
+        <button class="tool-btn move-btn" title="移动到另一栏">⇄</button>
+        <button class="tool-btn fold-btn" title="折叠/展开">▾</button>
+      </div>
+    </div>
+    <div class="card-body">
+      <div class="preview" id="preview"><span style="color:var(--text-muted)">运行 Python 后，命中内容会在此处高亮标注……</span></div>
+    </div>
+    <div class="resize-handle" title="拖动调整高度，双击恢复预设"></div>
+  </section>
+</template>
+
+<template id="tpl-result">
+  <section class="card" data-id="result" data-size="m" draggable="true">
+    <div class="card-head">
+      <span class="drag-handle" title="拖动排序">⠿</span>
+      <span class="card-icon">∑</span>
+      <span class="card-title">Python 返回结果</span>
+      <div class="card-tools">
+        <button class="tool-btn size-btn" title="切换模块大小">M</button>
+        <button class="tool-btn move-btn" title="移动到另一栏">⇄</button>
+        <button class="tool-btn fold-btn" title="折叠/展开">▾</button>
+      </div>
+    </div>
+    <div class="card-body">
+      <div style="display:flex;justify-content:flex-end"><span class="status-pill empty" id="statusPill"><span class="dot"></span>等待运行</span></div>
+      <div class="stats">
+        <div class="stat">
+          <div class="stat-label" id="countLabel">出现次数 <code>n = user.count(note1)</code></div>
+          <div class="stat-value none" id="countVal">—</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label" id="posLabel">位置列表 <code>number</code>（从 1 开始）</div>
+          <div class="stat-value none" id="posSummary">—</div>
+        </div>
+      </div>
+      <div class="pos-list" id="posList"><span class="pos-empty">暂无匹配位置</span></div>
+      <div class="pos-note" id="posNote">位置编号来自 Python 的 nume + 1。</div>
+      <div class="warn-note" id="warnNote" style="display:none"></div>
+      <div class="meta-line" id="metaLine"></div>
+    </div>
+    <div class="resize-handle" title="拖动调整高度，双击恢复预设"></div>
+  </section>
+</template>
+
+<template id="tpl-console">
+  <section class="card" data-id="console" data-size="m" draggable="true">
+    <div class="card-head">
+      <span class="drag-handle" title="拖动排序">⠿</span>
+      <span class="card-icon">▸_</span>
+      <span class="card-title">Python 标准输出 <span class="card-sub">stdout</span></span>
+      <div class="card-tools">
+        <button class="tool-btn size-btn" title="切换模块大小">M</button>
+        <button class="tool-btn move-btn" title="移动到另一栏">⇄</button>
+        <button class="tool-btn fold-btn" title="折叠/展开">▾</button>
+      </div>
+    </div>
+    <div class="card-body" style="padding:0">
+      <div class="terminal">
+        <div class="term-head">
+          <div style="display:flex;align-items:center;gap:10px">
+            <div class="dots"><i></i><i></i><i></i></div>
+            <span class="term-title" id="termTitle">python finder.py</span>
+          </div>
+          <button class="term-copy" id="termCopy">复制</button>
+        </div>
+        <div class="term-body" id="termBody"></div>
+      </div>
+    </div>
+    <div class="resize-handle" title="拖动调整高度，双击恢复预设"></div>
+  </section>
+</template>
+
+<template id="tpl-trace">
+  <section class="card" data-id="trace" data-size="m" draggable="true">
+    <div class="card-head">
+      <span class="drag-handle" title="拖动排序">⠿</span>
+      <span class="card-icon">⇣</span>
+      <span class="card-title" id="traceTitle">while True 循环推演 <span class="card-sub" id="traceSub">每轮 start / nume</span></span>
+      <div class="card-tools">
+        <button class="tool-btn size-btn" title="切换模块大小">M</button>
+        <button class="tool-btn move-btn" title="移动到另一栏">⇄</button>
+        <button class="tool-btn fold-btn" title="折叠/展开">▾</button>
+      </div>
+    </div>
+    <div class="card-body">
+      <div class="table-scroll" id="traceWrap">
+        <div class="table-empty">运行 Python 后，这里展示脚本内 find() 循环的逐步执行记录。</div>
+      </div>
+    </div>
+    <div class="resize-handle" title="拖动调整高度，双击恢复预设"></div>
+  </section>
+</template>
+
+<template id="tpl-source">
+  <section class="card" data-id="source" data-size="m" draggable="true">
+    <div class="card-head">
+      <span class="drag-handle" title="拖动排序">⠿</span>
+      <span class="card-icon">&lt;/&gt;</span>
+      <span class="card-title">后台 Python 源码 <span class="card-sub">finder.py</span></span>
+      <div class="card-tools">
+        <button class="tool-btn size-btn" title="切换模块大小">M</button>
+        <button class="tool-btn move-btn" title="移动到另一栏">⇄</button>
+        <button class="tool-btn fold-btn" title="折叠/展开">▾</button>
+      </div>
+    </div>
+    <div class="card-body">
+      <div class="src-tabs">
+        <button class="src-tab active" data-src="finder">finder.py（文字）</button>
+        <button class="src-tab" data-src="extract">extract.py（类型识别）</button>
+      </div>
+      <div class="src-pane" data-pane="finder"><div class="py-code"><pre><span class="py-v">user_input</span> = <span class="py-f">input</span>(<span class="py-s">"请输入文字: "</span>)
+<span class="py-k">if not</span> user_input:
+    <span class="py-f">print</span>(<span class="py-s">"您没有输入任何文字！"</span>)
+<span class="py-k">else</span>:
+    user = user_input
+    note1 = <span class="py-f">input</span>(<span class="py-s">"请输入要查找的字: "</span>)
+    n = user.<span class="py-f">count</span>(note1)  <span class="py-c"># 统计出现次数</span>
+    <span class="py-f">print</span>(<span class="py-s">f"文中出现{note1}的次数为: {n}"</span>)
+    <span class="py-k">if</span> n &gt;= <span class="py-n">1</span>:
+        start = <span class="py-n">0</span>
+        number = []
+        <span class="py-k">while True</span>:
+            nume = user.<span class="py-f">find</span>(note1, start)
+            <span class="py-k">if</span> nume == -<span class="py-n">1</span>:
+                <span class="py-k">break</span>
+            number.<span class="py-f">append</span>(nume + <span class="py-n">1</span>)
+            start = nume + <span class="py-n">1</span>
+        <span class="py-f">print</span>(<span class="py-s">f"{note1}在文中的位置为: {number}"</span>)
+    <span class="py-k">else</span>:
+        <span class="py-f">print</span>(<span class="py-s">f"文中没有'{note1}'"</span>)</pre></div></div>
+      <div class="src-pane" data-pane="extract" hidden><div class="py-code"><pre><span class="py-c"># extract.py：按所选类型在后台真实识别</span>
+<span class="py-v">mode</span> = <span class="py-s">"number"</span>  <span class="py-c"># number / time / place / all</span>
+<span class="py-v">text</span> = sys.stdin.<span class="py-f">read</span>().<span class="py-f">rstrip</span>(<span class="py-s">"\r\n"</span>)
+<span class="py-k">if not</span> text:
+    <span class="py-f">print</span>(<span class="py-s">"您没有输入任何文字！"</span>)
+<span class="py-k">else</span>:
+    spans = []
+    <span class="py-k">if</span> mode <span class="py-k">in</span> (<span class="py-s">"number"</span>, <span class="py-s">"all"</span>):
+        spans += <span class="py-f">_find_number</span>(text)  <span class="py-c"># 整数/小数/百分比/中文数字</span>
+    <span class="py-k">if</span> mode <span class="py-k">in</span> (<span class="py-s">"time"</span>, <span class="py-s">"all"</span>):
+        spans += <span class="py-f">_find_time</span>(text)    <span class="py-c"># 日期/时刻/相对时间</span>
+    <span class="py-k">if</span> mode <span class="py-k">in</span> (<span class="py-s">"place"</span>, <span class="py-s">"all"</span>):
+        spans += <span class="py-f">_find_place</span>(text)   <span class="py-c"># 省市词典 + 地标后缀规则</span>
+    matches = [<span class="py-f">to_match</span>(s) <span class="py-k">for</span> s <span class="py-k">in</span> <span class="py-f">_dedupe</span>(spans)]
+    <span class="py-f">print</span>(<span class="py-s">f"文中识别到「{label}」共 {len(matches)} 处："</span>)</pre></div></div>
+      <p class="hint" style="margin:8px 2px 0">
+        <code>server.py</code> 按所选类型把页面输入经 stdin 送入 <code>finder.py</code> 或 <code>extract.py</code> 执行；页面不自行计算，只渲染 Python 返回的 stdout 与结构化结果。
+      </p>
+    </div>
+    <div class="resize-handle" title="拖动调整高度，双击恢复预设"></div>
+  </section>
+</template>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function () {
+  const $ = id => document.getElementById(id);
+  const STORAGE = 'pyfinder-layout-v2';
+  const DEFAULT_LAYOUT = {
+    theme: 'blue', accent: '', density: 'comfortable', layout: 'dual', mode: 'text',
+    left: ['input', 'preview', 'source'],
+    right: ['result', 'console', 'trace'],
+    states: {}
+  };
+  const MODES = {
+    text: { label: '文字', script: 'finder.py', note: '按你输入的关键词做精确查找，后台运行原始 finder.py（count() + find() 循环）。' },
+    number: { label: '数字', script: 'extract.py', note: '自动识别整数、小数、负数、千分位、百分比与中文数字，无需填写关键词。' },
+    time: { label: '时间', script: 'extract.py', note: '自动识别年月日、日期时间、时刻与今天/明天/下周等相对时间，无需填写关键词。' },
+    place: { label: '地点', script: 'extract.py', note: '按省市词典与道路、站点、地标等后缀规则识别地点，无需填写关键词。' },
+    all: { label: '全部', script: 'extract.py', note: '同时识别数字、时间、地点三类信息，按出现顺序汇总并高亮，无需填写关键词。' }
+  };
+  const SAMPLES = {
+    demo: 'Python 中的 find() 方法用于查找子字符串，find() 只返回首次出现的位置；借助循环，find 可以找出所有位置。Python 真方便！',
+    repeat: 'aaaaaa：按原代码逻辑逐位查找，count() 与位置列表会出现不一致，这是重叠匹配的典型例子。',
+    mixed: '2026年12月27日 14:30，小明从北京坐高铁到上海虹桥站，途经南京南站，行程 1,318 公里，票价 ¥553.5（约85%），预计明天上午9点15分到达，住在浦东新区世纪大道100号，预算三万五千元。'
+  };
+  let state = loadState();
+  let mode = MODES[state.mode] ? state.mode : 'text';
+  let lastConsole = '', reqSeq = 0, debounce = null, draggedId = null;
+  let textInput, keyInput;
+
+  function loadState() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(STORAGE) || 'null');
+      if (!raw) return JSON.parse(JSON.stringify(DEFAULT_LAYOUT));
+      const s = Object.assign(JSON.parse(JSON.stringify(DEFAULT_LAYOUT)), raw);
+      const all = new Set([...s.left, ...s.right]);
+      ['input','preview','result','console','trace','source'].forEach(id => { if (!all.has(id)) s.right.push(id); });
+      s.states = s.states || {};
+      if (!MODES[s.mode]) s.mode = 'text';
+      return s;
+    } catch (e) { return JSON.parse(JSON.stringify(DEFAULT_LAYOUT)); }
+  }
+  function saveState() { localStorage.setItem(STORAGE, JSON.stringify(state)); }
+
+  function toast(msg) {
+    const t = $('toast'); t.textContent = msg; t.classList.add('show');
+    clearTimeout(t._timer); t._timer = setTimeout(() => t.classList.remove('show'), 1800);
+  }
+  function esc(s) { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+  function subset(s, max) { return s.length > max ? s.slice(0, max) + '…' : s; }
+  function hexToRgb(hex) {
+    const m = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex || '');
+    return m ? [parseInt(m[1],16), parseInt(m[2],16), parseInt(m[3],16)] : null;
+  }
+
+  // ===== 主题 / 密度 / 布局 =====
+  function applyAppearance() {
+    document.body.dataset.theme = state.theme;
+    document.body.dataset.density = state.density;
+    document.body.dataset.layout = state.layout;
+    document.querySelectorAll('.theme-dot').forEach(d => d.classList.toggle('active', d.dataset.theme === state.theme));
+    document.querySelectorAll('.tb-btn[data-layout]').forEach(b => b.classList.toggle('active', b.dataset.layout === state.layout));
+    document.querySelectorAll('.tb-btn[data-density]').forEach(b => b.classList.toggle('active', b.dataset.density === state.density));
+    const rgb = hexToRgb(state.accent);
+    if (rgb) {
+      document.documentElement.style.setProperty('--primary', `rgb(${rgb.join(',')})`);
+      document.documentElement.style.setProperty('--primary-rgb', rgb.join(','));
+      $('accentPick').value = state.accent;
+    } else {
+      document.documentElement.style.removeProperty('--primary');
+      document.documentElement.style.removeProperty('--primary-rgb');
+    }
+  }
+
+  // ===== 信息类型切换 =====
+  function applyMode() {
+    const cfg = MODES[mode] || MODES.text;
+    const isText = mode === 'text';
+    document.querySelectorAll('.mode-btn').forEach(b => b.classList.toggle('active', b.dataset.mode === mode));
+    $('modeTag').textContent = 'mode = ' + mode;
+    $('keywordArea').hidden = !isText;
+    const note = $('modeNote');
+    note.hidden = isText;
+    note.textContent = isText ? '' : cfg.note;
+    $('engineNode').textContent = cfg.script;
+    $('termTitle').textContent = 'python ' + cfg.script;
+    $('countLabel').innerHTML = isText ? '出现次数 <code>n = user.count(note1)</code>' : '识别数量 <code>len(matches)</code>';
+    $('posLabel').innerHTML = isText ? '位置列表 <code>number</code>（从 1 开始）' : '起始位置 <code>positions</code>（从 1 开始）';
+    $('traceTitle').innerHTML = isText
+      ? 'while True 循环推演 <span class="card-sub">每轮 start / nume</span>'
+      : '识别明细表 <span class="card-sub">后台逐条结果</span>';
+    const src = isText ? 'finder' : 'extract';
+    document.querySelectorAll('.src-tab').forEach(b => b.classList.toggle('active', b.dataset.src === src));
+    document.querySelectorAll('.src-pane').forEach(p => { p.hidden = p.dataset.pane !== src; });
+  }
+  function setMode(next) {
+    if (!MODES[next] || next === mode) return;
+    mode = next; state.mode = next; saveState(); applyMode();
+    if (next !== 'text') keyInput.value = '';
+    run();
+  }
+
+  // ===== 挂载模块与拖拽排序 =====
+  function mountModules() {
+    document.querySelectorAll('.col').forEach(col => col.querySelectorAll('.card').forEach(c => c.remove()));
+    const cards = {};
+    ['input','preview','result','console','trace','source'].forEach(id => {
+      cards[id] = $('tpl-' + id).content.firstElementChild.cloneNode(true);
+    });
+    ['left','right'].forEach(colName => {
+      const col = document.querySelector('.col[data-col="' + colName + '"]');
+      state[colName].forEach(id => {
+        if (!cards[id]) return;
+        applyCardState(cards[id], id);
+        col.appendChild(cards[id]);
+      });
+    });
+    bindCardEvents();
+  }
+
+  function applyCardState(card, id) {
+    const st = state.states[id] || (state.states[id] = { size: 'm', collapsed: false, height: null });
+    card.dataset.size = st.size || 'm';
+    card.classList.toggle('collapsed', !!st.collapsed);
+    card.querySelector('.size-btn').textContent = (st.size || 'm').toUpperCase();
+    const body = card.querySelector('.card-body');
+    if (st.height) body.style.maxHeight = st.height + 'px';
+    else body.style.removeProperty('max-height');
+  }
+
+  function syncOrderFromDOM() {
+    ['left','right'].forEach(colName => {
+      const col = document.querySelector('.col[data-col="' + colName + '"]');
+      state[colName] = [...col.querySelectorAll('.card')].map(c => c.dataset.id);
+    });
+    saveState();
+  }
+
+  function bindCardEvents() {
+    document.querySelectorAll('.card').forEach(card => {
+      const id = card.dataset.id;
+      card.addEventListener('dragstart', e => {
+        if (!e.target.closest('.drag-handle')) { e.preventDefault(); return; }
+        draggedId = id; card.classList.add('dragging');
+        e.dataTransfer.effectAllowed = 'move';
+        e.dataTransfer.setData('text/plain', id);
+      });
+      card.addEventListener('dragend', () => {
+        draggedId = null;
+        document.querySelectorAll('.card').forEach(c => c.classList.remove('dragging','drop-before','drop-after'));
+        document.querySelectorAll('.col').forEach(c => c.classList.remove('drop-hover'));
+      });
+      card.addEventListener('dragover', e => {
+        if (!draggedId || draggedId === id) return;
+        e.preventDefault(); e.stopPropagation();
+        card.classList.remove('drop-before','drop-after');
+        const rect = card.getBoundingClientRect();
+        card.classList.add(e.clientY < rect.top + rect.height / 2 ? 'drop-before' : 'drop-after');
+      });
+      card.addEventListener('dragleave', () => card.classList.remove('drop-before','drop-after'));
+      card.addEventListener('drop', e => {
+        if (!draggedId || draggedId === id) return;
+        e.preventDefault(); e.stopPropagation();
+        const before = card.classList.contains('drop-before');
+        const dragEl = document.querySelector('.card[data-id="' + draggedId + '"]');
+        if (dragEl) card.parentNode.insertBefore(dragEl, before ? card : card.nextSibling);
+        card.classList.remove('drop-before','drop-after');
+        syncOrderFromDOM(); toast('模块顺序已更新');
+      });
+
+      card.querySelector('.fold-btn').addEventListener('click', () => {
+        const st = state.states[id]; st.collapsed = !st.collapsed;
+        card.classList.toggle('collapsed', st.collapsed); saveState();
+      });
+      card.querySelector('.size-btn').addEventListener('click', () => {
+        const st = state.states[id];
+        const order = ['s','m','l'];
+        st.size = order[(order.indexOf(st.size || 'm') + 1) % 3];
+        st.height = null;
+        card.dataset.size = st.size;
+        card.querySelector('.size-btn').textContent = st.size.toUpperCase();
+        card.querySelector('.card-body').style.removeProperty('max-height');
+        saveState();
+      });
+      card.querySelector('.move-btn').addEventListener('click', () => {
+        const targetCol = card.parentNode.dataset.col === 'left' ? 'right' : 'left';
+        document.querySelector('.col[data-col="' + targetCol + '"]').appendChild(card);
+        syncOrderFromDOM(); toast('已移至' + (targetCol === 'left' ? '左栏' : '右栏'));
+      });
+
+      // 底边自由拖拽缩放
+      const handle = card.querySelector('.resize-handle');
+      let startY = 0, startH = 0, resizing = false;
+      handle.addEventListener('mousedown', e => {
+        if (card.classList.contains('collapsed')) return;
+        resizing = true; startY = e.clientY;
+        startH = card.querySelector('.card-body').getBoundingClientRect().height;
+        handle.classList.add('resizing'); document.body.style.userSelect = 'none'; e.preventDefault();
+      });
+      document.addEventListener('mousemove', e => {
+        if (!resizing) return;
+        const h = Math.max(70, Math.min(1200, startH + (e.clientY - startY)));
+        card.querySelector('.card-body').style.maxHeight = h + 'px';
+      });
+      document.addEventListener('mouseup', () => {
+        if (!resizing) return;
+        resizing = false; handle.classList.remove('resizing'); document.body.style.userSelect = '';
+        state.states[id].height = Math.round(card.querySelector('.card-body').getBoundingClientRect().height);
+        saveState();
+      });
+      handle.addEventListener('dblclick', () => {
+        state.states[id].height = null;
+        card.querySelector('.card-body').style.removeProperty('max-height');
+        saveState(); toast('已恢复预设大小');
+      });
+    });
+
+    document.querySelectorAll('.col').forEach(col => {
+      col.addEventListener('dragover', e => { if (draggedId) { e.preventDefault(); col.classList.add('drop-hover'); } });
+      col.addEventListener('dragleave', e => { if (!col.contains(e.relatedTarget)) col.classList.remove('drop-hover'); });
+      col.addEventListener('drop', e => {
+        e.preventDefault(); col.classList.remove('drop-hover');
+        const dragEl = document.querySelector('.card[data-id="' + draggedId + '"]');
+        if (dragEl && !e.target.closest('.card')) { col.appendChild(dragEl); syncOrderFromDOM(); }
+      });
+    });
+  }
+
+  // ===== 业务：调用后台 Python =====
+  function setStatus(type, text) {
+    const p = $('statusPill'); p.className = 'status-pill ' + type;
+    p.innerHTML = '<span class="dot"></span>' + text;
+  }
+  function updatePayload() {
+    const obj = mode === 'text'
+      ? { text: subset(textInput.value, 36), keyword: subset(keyInput.value, 20), mode: 'text' }
+      : { text: subset(textInput.value, 36), mode: mode };
+    $('payloadBox').innerHTML = '<b>POST /api/run</b>  ' + esc(JSON.stringify(obj));
+    $('charStat').textContent = Array.from(textInput.value).length + ' 个字符';
+  }
+  function renderConsole(result) {
+    if (mode !== 'text' || (result.mode && result.mode !== 'text')) {
+      const lines = [];
+      (result.console || '').split(/\r?\n/).forEach(line => {
+        if (!line.trim()) return;
+        if (line.startsWith('请输入文字:')) {
+          const val = line.slice(line.indexOf(':') + 1).trim();
+          lines.push('<span class="t-prompt">请输入文字: </span><span class="t-input">' + esc(subset(val, 60)) + '</span>');
+        } else lines.push('<span class="t-out">' + esc(line) + '</span>');
+      });
+      $('termBody').innerHTML = lines.join('\n');
+      lastConsole = result.console || '';
+      return;
+    }
+    const text = textInput.value, key = keyInput.value, lines = [];
+    if (result.status === 'empty_input') {
+      lines.push('<span class="t-prompt">请输入文字: </span>');
+      lines.push('<span class="t-empty">' + esc(result.console.replace('请输入文字: ', '').trim()) + '</span>');
+    } else {
+      const out = result.console.replace('请输入文字: ', '').replace('请输入要查找的字: ', '');
+      const printed = out.split(/\r?\n/).filter(x => x.length > 0);
+      lines.push('<span class="t-prompt">请输入文字: </span><span class="t-input">' + esc(subset(text, 60)) + '</span>');
+      lines.push('<span class="t-prompt">请输入要查找的字: </span><span class="t-input">' + esc(key) + '</span>');
+      printed.forEach(line => {
+        if (result.status === 'not_found') lines.push('<span class="t-empty">' + esc(line) + '</span>');
+        else if (line.includes('的次数为:')) lines.push('<span class="t-out">' + esc(line.replace(String(result.count), '@@N@@')).replace('@@N@@', '<span class="t-num">' + result.count + '</span>') + '</span>');
+        else if (line.includes('在文中的位置为:')) {
+          const listStr = '[' + result.positions.join(', ') + ']';
+          lines.push('<span class="t-out">' + esc(line.replace(listStr, '@@L@@')).replace('@@L@@', '<span class="t-list">' + esc(listStr) + '</span>') + '</span>');
+        } else lines.push('<span class="t-out">' + esc(line) + '</span>');
+      });
+    }
+    $('termBody').innerHTML = lines.join('\n');
+    lastConsole = result.console || '';
+  }
+  function renderPreview(text, positions, needleLen, matches) {
+    const cps = Array.from(text);
+    if (!cps.length) { $('preview').innerHTML = '<span style="color:var(--text-muted)">文字为空，没有可展示的内容……</span>'; return; }
+    if (matches && matches.length) {
+      const byStart = new Map();
+      matches.forEach(m => {
+        const s = m.start - 1;
+        if (!byStart.has(s)) byStart.set(s, []);
+        byStart.get(s).push(m);
+      });
+      let html = '';
+      for (let i = 0; i < cps.length; i++) {
+        const starts = byStart.get(i);
+        if (starts) starts.forEach(m => {
+          html += '<span class="hit-idx" data-idx="' + m.start + '" title="' + esc(m.category + '·' + m.label + '：' + m.text) + '">' + m.start + '</span>';
+        });
+        const owner = matches.find(m => (m.start - 1) <= i && i < m.end);
+        if (owner) {
+          const nextCovered = matches.some(m => (m.start - 1) <= i + 1 && i + 1 < m.end);
+          html += '<span class="hit' + (starts ? ' hit-start' : '') + (nextCovered ? '' : ' hit-end') + '" data-idx="' + owner.start + '" title="' + esc(owner.category + '·' + owner.label + '：' + owner.text) + '">' + esc(cps[i]) + '</span>';
+        } else html += esc(cps[i]);
+      }
+      $('preview').innerHTML = html;
+      return;
+    }
+    const starts = new Map();
+    positions.forEach((p1, idx) => { const s = p1 - 1; if (!starts.has(s)) starts.set(s, []); starts.get(s).push(idx + 1); });
+    let html = '';
+    for (let i = 0; i < cps.length; i++) {
+      const list = starts.get(i);
+      if (list) list.forEach(idx => { html += '<span class="hit-idx" data-idx="' + idx + '">' + idx + '</span>'; });
+      let owner = null;
+      for (const p1 of positions) {
+        const s = p1 - 1;
+        if (s <= i && i < s + needleLen && (owner === null || s >= owner.s)) owner = { s, idx: p1 };
+      }
+      if (owner) {
+        const nextCovered = positions.some(p1 => p1 - 1 <= i + 1 && i + 1 < p1 - 1 + needleLen);
+        html += '<span class="hit' + (starts.has(i) ? ' hit-start' : '') + (nextCovered ? '' : ' hit-end') + '" data-idx="' + owner.idx + '">' + esc(cps[i]) + '</span>';
+      } else html += esc(cps[i]);
+    }
+    $('preview').innerHTML = html;
+  }
+  function renderTrace(rows, head, isAuto) {
+    if (isAuto) {
+      if (!rows || !rows.length) { $('traceWrap').innerHTML = '<div class="table-empty">当前类型没有识别到内容，换个示例或输入试试。</div>'; return; }
+      let html = '<table><thead><tr>' + (head || []).map(h => '<th>' + esc(h) + '</th>').join('') + '</tr></thead><tbody>';
+      rows.forEach(r => {
+        html += '<tr>' + (r.cells || []).map((c, i) =>
+          '<td>' + (i === 3 ? '<span class="ok-val">' + esc(c) + '</span>' : esc(c)) + '</td>'
+        ).join('') + '</tr>';
+      });
+      $('traceWrap').innerHTML = html + '</tbody></table>';
+      return;
+    }
+    if (!rows || !rows.length) { $('traceWrap').innerHTML = '<div class="table-empty">运行 Python 后，这里展示脚本内 find() 循环的逐步执行记录。</div>'; return; }
+    let html = '<table><thead><tr><th>轮次</th><th>start</th><th>nume = find(note1, start)</th><th>nume + 1</th><th>下一轮 start</th></tr></thead><tbody>';
+    rows.forEach(r => {
+      if (r.break) html += '<tr class="break-row"><td>' + r.step + '</td><td>' + r.start + '</td><td>-1（未找到）</td><td>—</td><td>break 跳出循环</td></tr>';
+      else html += '<tr><td>' + r.step + '</td><td>' + r.start + '</td><td><span class="ok-val">' + r.nume + '</span></td><td><span class="add-val">' + r.added + '</span></td><td>' + r.next_start + '</td></tr>';
+    });
+    $('traceWrap').innerHTML = html + '</tbody></table>';
+  }
+  function focusPosition(pos) {
+    document.querySelectorAll('.pos-chip').forEach(el => el.classList.toggle('active', Number(el.dataset.pos) === pos));
+    document.querySelectorAll('.preview .hit, .preview .hit-idx').forEach(el => el.classList.toggle('active', Number(el.dataset.idx) === pos));
+    const target = $('preview').querySelector('.hit-idx[data-idx="' + pos + '"]') || $('preview').querySelector('.hit[data-idx="' + pos + '"]');
+    if (target) target.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  }
+  function renderResult(res) {
+    const isAuto = !!(res.mode && res.mode !== 'text');
+    const label = (MODES[res.mode] || MODES.text).label;
+    $('metaLine').innerHTML = '<span>⚙ ' + esc(res.engine) + '</span><span>类型 ' + esc(label) + '</span><span>耗时 ' + res.elapsed_ms + ' ms</span><span>状态 ' + esc(res.status) + '</span>';
+    renderConsole(res);
+    const positions = res.positions || [];
+    const matches = res.matches || [];
+    $('warnNote').style.display = 'none';
+    if (res.status === 'empty_input') {
+      setStatus('empty', '未输入文字');
+      $('countVal').textContent = '—'; $('countVal').className = 'stat-value none';
+      $('posSummary').textContent = '—'; $('posSummary').className = 'stat-value none';
+      $('posList').innerHTML = '<span class="pos-empty">暂无匹配位置</span>';
+      $('posNote').textContent = 'Python 进入 if not user_input 分支并输出提示。';
+      renderPreview('', [], 0, []); renderTrace([], [], false);
+      return;
+    }
+    $('countVal').textContent = res.count; $('countVal').className = 'stat-value ' + (res.count >= 1 ? 'hit' : 'none');
+    if (res.count >= 1) {
+      setStatus('ok', 'Python ' + (isAuto ? '识别' : '找到') + ' ' + res.count + ' 处');
+      $('posSummary').textContent = positions.length + ' 个';
+      $('posSummary').className = 'stat-value ' + (res.overlap_diff ? 'warn' : 'hit');
+      $('posList').innerHTML = positions.map((p, i) => {
+        const m = matches[i];
+        return '<button class="pos-chip" data-pos="' + p + '"' + (m ? ' title="' + esc(m.category + '·' + m.label + '：' + m.text) + '"' : '') + '>' +
+          (m ? p + ' · ' + esc(subset(m.text, 18)) : p) + '</button>';
+      }).join('');
+      $('posNote').textContent = isAuto
+        ? '共识别到 ' + res.count + ' 处「' + label + '」，位置为 1 基字符下标（来自 extract.py 的 matches）；点击编号可定位高亮。'
+        : '位置编号由 Python 的 number 列表返回（编号 = nume + 1），点击编号可定位高亮。' + (!res.keyword ? ' 查找词为空时，Python 的 count("") / find("") 会返回每个字符间隙位置。' : '');
+      renderPreview(res.text, positions, isAuto ? 0 : Array.from(res.keyword).length, isAuto ? matches : null);
+    } else {
+      setStatus('miss', 'Python 未找到' + (isAuto ? '识别结果' : '匹配'));
+      $('posSummary').textContent = '0 个'; $('posSummary').className = 'stat-value none';
+      $('posList').innerHTML = '<span class="pos-empty">' + (isAuto ? '文中没有识别到「' + label + '」' : '文中没有「' + esc(res.keyword) + '」') + '</span>';
+      $('posNote').textContent = isAuto
+        ? 'extract.py 在当前文本中未匹配到「' + label + '」，可切换类型或换一段文字试试。'
+        : 'n = 0，Python 进入 else 分支：文中没有\'' + res.keyword + '\'。';
+      renderPreview(res.text, [], isAuto ? 0 : Array.from(res.keyword).length, []);
+    }
+    if (!isAuto && res.overlap_diff) {
+      $('warnNote').style.display = 'block';
+      $('warnNote').innerHTML = '<b>Python 原代码的重叠差异：</b><code>count()</code> 统计非重叠次数为 <b>' + res.count + '</b>，而 <code>start = nume + 1</code> 让 find 循环找到了 <b>' + positions.length + '</b> 个可重叠位置。';
+    }
+    renderTrace(res.trace, res.trace_head, isAuto);
+  }
+
+  async function run() {
+    updatePayload();
+    const seq = ++reqSeq;
+    setStatus('loading', 'Python 执行中…');
+    $('flowState').innerHTML = '<span class="busy">● 后台运行中…</span>';
+    $('runBtn').disabled = true;
+    try {
+      const resp = await fetch('/api/run', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ text: textInput.value, keyword: keyInput.value, mode: mode })
+      });
+      const data = await resp.json();
+      if (seq !== reqSeq) return;
+      if (!resp.ok || !data.ok) throw new Error(data.error || ('HTTP ' + resp.status));
+      renderResult(data);
+      $('flowState').textContent = '✓ ' + data.python_version + ' · ' + data.elapsed_ms + ' ms';
+    } catch (err) {
+      if (seq !== reqSeq) return;
+      setStatus('miss', '调用失败'); $('flowState').textContent = '✗ 后端未响应';
+      $('termBody').innerHTML = '<span class="t-empty">无法连接 Python 后端：' + esc(err.message) + '</span>\n请先双击 启动面板.bat';
+      lastConsole = '';
+    } finally { if (seq === reqSeq) $('runBtn').disabled = false; }
+  }
+  function scheduleRun() {
+    if (!$('liveOpt').checked) { updatePayload(); return; }
+    clearTimeout(debounce); debounce = setTimeout(run, 260);
+  }
+  function copyText(text, label) {
+    if (!text) { toast('暂无输出可复制'); return; }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(() => toast(label + '已复制')).catch(() => fallback());
+    else fallback();
+    function fallback() {
+      const ta = document.createElement('textarea'); ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); toast(label + '已复制'); } catch (e) { toast('复制失败'); }
+      document.body.removeChild(ta);
+    }
+  }
+
+  function bindGlobal() {
+    textInput = $('textInput'); keyInput = $('keyInput');
+    document.querySelectorAll('.theme-dot').forEach(d => d.addEventListener('click', () => {
+      state.theme = d.dataset.theme; state.accent = '';
+      applyAppearance(); saveState(); toast('已切换主题：' + d.title);
+    }));
+    $('accentPick').addEventListener('input', e => { state.accent = e.target.value; applyAppearance(); saveState(); });
+    document.querySelectorAll('.tb-btn[data-layout]').forEach(b => b.addEventListener('click', () => {
+      state.layout = b.dataset.layout; applyAppearance(); saveState();
+    }));
+    document.querySelectorAll('.tb-btn[data-density]').forEach(b => b.addEventListener('click', () => {
+      state.density = b.dataset.density; applyAppearance(); saveState();
+    }));
+    $('resetLayout').addEventListener('click', () => {
+      const keepMode = state.mode;
+      state = JSON.parse(JSON.stringify(DEFAULT_LAYOUT));
+      state.mode = keepMode; mode = keepMode;
+      applyAppearance(); mountModules(); applyMode(); saveState(); toast('已恢复默认主题与布局');
+    });
+    document.querySelectorAll('.mode-btn').forEach(b => b.addEventListener('click', () => setMode(b.dataset.mode)));
+    document.querySelectorAll('.src-tab').forEach(b => b.addEventListener('click', () => {
+      const src = b.dataset.src;
+      document.querySelectorAll('.src-tab').forEach(x => x.classList.toggle('active', x === b));
+      document.querySelectorAll('.src-pane').forEach(p => { p.hidden = p.dataset.pane !== src; });
+    }));
+    textInput.addEventListener('input', scheduleRun);
+    keyInput.addEventListener('input', scheduleRun);
+    $('liveOpt').addEventListener('change', () => { if ($('liveOpt').checked) run(); });
+    $('runBtn').addEventListener('click', run);
+    $('clearText').addEventListener('click', () => { textInput.value = ''; run(); textInput.focus(); });
+    $('clearKey').addEventListener('click', () => { keyInput.value = ''; run(); keyInput.focus(); });
+    $('copyOutBtn').addEventListener('click', () => copyText(lastConsole, 'Python 输出'));
+    $('termCopy').addEventListener('click', () => copyText(lastConsole, 'Python 输出'));
+    document.querySelectorAll('[data-sample]').forEach(btn => btn.addEventListener('click', () => {
+      const sample = btn.dataset.sample;
+      textInput.value = SAMPLES[sample];
+      if (sample === 'mixed') {
+        if (mode === 'text') setMode('all'); else run();
+      } else {
+        keyInput.value = sample === 'repeat' ? 'aa' : 'find';
+        if (mode !== 'text') setMode('text'); else run();
+      }
+    }));
+    $('posList').addEventListener('click', e => { const b = e.target.closest('.pos-chip'); if (b) focusPosition(Number(b.dataset.pos)); });
+    $('preview').addEventListener('click', e => { const h = e.target.closest('.hit, .hit-idx'); if (h) focusPosition(Number(h.dataset.idx)); });
+    document.addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); run(); } });
+  }
+
+  async function checkHealth() {
+    try {
+      const r = await fetch('/api/health'); const d = await r.json();
+      if (!r.ok) throw new Error();
+      $('serverStatus').className = 'server-status online';
+      $('serverStatus').innerHTML = '<span class="led"></span><span>Python 后端已连接 · <b>' + esc(d.python) + '</b> 运行 <b>' + esc(d.script) + '</b></span>';
+      run();
+    } catch (e) {
+      $('serverStatus').className = 'server-status offline';
+      $('serverStatus').innerHTML = '<span class="led"></span><span>后端未连接，请双击 <b>启动面板.bat</b></span>';
+      setStatus('miss', '后端未连接');
+    }
+  }
+
+  applyAppearance();
+  mountModules();
+  applyMode();
+  bindGlobal();
+  checkHealth();
+})();
+</script>
+</body>
+</html>

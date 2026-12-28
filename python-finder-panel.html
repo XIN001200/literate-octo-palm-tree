@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Python 文字查找可视化面板 · count() &amp; find()</title>
+<style>
+  :root {
+    --bg: #f5f7fb;
+    --card: #ffffff;
+    --card-soft: #fafbfe;
+    --border: #e5e9f2;
+    --border-strong: #d5dceb;
+    --text: #1e2436;
+    --text-sub: #68738f;
+    --text-muted: #98a2b8;
+    --primary: #4f63e7;
+    --primary-hover: #3d50d1;
+    --primary-soft: #eef1ff;
+    --accent: #f59e0b;
+    --accent-soft: #fff6e5;
+    --success: #16a34a;
+    --success-soft: #eafbf1;
+    --danger: #e11d48;
+    --danger-soft: #fff0f3;
+    --term-bg: #1e1e1e;
+    --term-text: #d4d4d4;
+    --shadow: 0 4px 20px rgba(30, 40, 80, .05);
+    --shadow-lg: 0 12px 36px rgba(30, 40, 80, .09);
+    --radius: 14px;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    font-size: 14px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 1280px; margin: 0 auto; padding: 28px 24px 48px; }
+
+  /* Header */
+  .header { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 22px; }
+  .title-row { display: flex; align-items: center; gap: 12px; }
+  .logo {
+    width: 42px; height: 42px; border-radius: 12px; flex: none;
+    background: linear-gradient(135deg, #5b6ef0, #7c5cf0);
+    color: #fff; display: grid; place-items: center;
+    font-family: "Cascadia Code", Consolas, monospace; font-weight: 700; font-size: 18px;
+    box-shadow: 0 6px 16px rgba(92, 100, 235, .28);
+  }
+  h1 { margin: 0; font-size: 22px; letter-spacing: -.3px; font-weight: 700; }
+  .subtitle { margin: 2px 0 0; color: var(--text-sub); font-size: 13px; }
+  .badges { display: flex; gap: 8px; flex-wrap: wrap; }
+  .badge {
+    font-family: "Cascadia Code", Consolas, monospace; font-size: 12px;
+    padding: 5px 10px; border-radius: 999px; background: var(--card);
+    border: 1px solid var(--border); color: var(--text-sub);
+  }
+  .badge b { color: var(--primary); font-weight: 600; }
+
+  /* Layout */
+  .grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr); gap: 20px; align-items: start; }
+  .col { display: flex; flex-direction: column; gap: 18px; min-width: 0; }
+  .card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: var(--radius); box-shadow: var(--shadow); overflow: hidden;
+  }
+  .card-head {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 14px 18px; border-bottom: 1px solid var(--border); background: var(--card-soft);
+  }
+  .card-title { display: flex; align-items: center; gap: 8px; font-weight: 650; font-size: 14px; }
+  .step {
+    width: 21px; height: 21px; border-radius: 6px; background: var(--primary-soft); color: var(--primary);
+    display: inline-grid; place-items: center; font-family: Consolas, monospace; font-size: 12px; font-weight: 700;
+  }
+  .card-body { padding: 18px; }
+  .hint { color: var(--text-sub); font-size: 12px; }
+
+  /* Inputs */
+  .label-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+  label.field-label { font-weight: 600; font-size: 13px; }
+  .code-tag {
+    font-family: "Cascadia Code", Consolas, monospace; font-size: 11px;
+    color: var(--primary); background: var(--primary-soft); padding: 2px 7px; border-radius: 6px;
+  }
+  textarea, input[type="text"] {
+    width: 100%; border: 1px solid var(--border-strong); border-radius: 10px;
+    background: #fff; color: var(--text); font-family: inherit; font-size: 14px;
+    padding: 11px 13px; outline: none; transition: border-color .15s, box-shadow .15s;
+  }
+  textarea { min-height: 148px; resize: vertical; line-height: 1.8; }
+  textarea:focus, input[type="text"]:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(79, 99, 231, .12); }
+  textarea::placeholder, input::placeholder { color: var(--text-muted); }
+  .search-row { display: flex; gap: 10px; align-items: center; }
+  .search-row input { flex: 1; }
+  .presets { display: flex; gap: 7px; flex-wrap: wrap; margin-top: 10px; }
+  .chip-btn {
+    border: 1px solid var(--border); background: #fff; color: var(--text-sub);
+    border-radius: 999px; padding: 4px 11px; font-size: 12px; cursor: pointer;
+    transition: all .15s;
+  }
+  .chip-btn:hover { border-color: var(--primary); color: var(--primary); background: var(--primary-soft); }
+  .options { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; margin-top: 14px; padding-top: 14px; border-top: 1px dashed var(--border); }
+  .opt { display: inline-flex; align-items: center; gap: 7px; cursor: pointer; font-size: 13px; color: var(--text-sub); user-select: none; }
+  .opt input { accent-color: var(--primary); width: 15px; height: 15px; cursor: pointer; margin: 0; }
+  .actions { display: flex; gap: 10px; margin-top: 16px; flex-wrap: wrap; }
+  .btn {
+    border: 1px solid transparent; border-radius: 10px; padding: 10px 18px;
+    font-size: 14px; font-weight: 600; cursor: pointer; display: inline-flex;
+    align-items: center; gap: 7px; transition: all .15s; font-family: inherit;
+  }
+  .btn-primary { background: var(--primary); color: #fff; box-shadow: 0 4px 12px rgba(79, 99, 231, .24); }
+  .btn-primary:hover { background: var(--primary-hover); transform: translateY(-1px); }
+  .btn-ghost { background: #fff; border-color: var(--border-strong); color: var(--text-sub); }
+  .btn-ghost:hover { border-color: var(--primary); color: var(--primary); }
+  .btn-sm { padding: 5px 11px; font-size: 12px; border-radius: 8px; }
+  kbd {
+    font-family: Consolas, monospace; font-size: 11px; background: rgba(255,255,255,.18);
+    padding: 1px 5px; border-radius: 4px; font-weight: 500;
+  }
+
+  /* Stats */
+  .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .stat {
+    border: 1px solid var(--border); border-radius: 11px; padding: 13px 15px; background: var(--card-soft);
+  }
+  .stat-label { font-size: 12px; color: var(--text-sub); display: flex; align-items: center; gap: 6px; }
+  .stat-value { font-size: 26px; font-weight: 700; line-height: 1.35; margin-top: 3px; font-family: "Cascadia Code", Consolas, monospace; }
+  .stat-value.hit { color: var(--primary); }
+  .stat-value.none { color: var(--text-muted); }
+  .stat-value.warn { color: var(--danger); }
+  .status-pill {
+    display: inline-flex; align-items: center; gap: 5px; font-size: 12px; padding: 3px 9px;
+    border-radius: 999px; font-weight: 600;
+  }
+  .status-pill.ok { background: var(--success-soft); color: var(--success); }
+  .status-pill.empty { background: var(--accent-soft); color: #b45309; }
+  .status-pill.miss { background: var(--danger-soft); color: var(--danger); }
+  .dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+
+  /* Positions */
+  .pos-list { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; min-height: 32px; align-items: center; }
+  .pos-chip {
+    border: 1px solid #cdd5ff; background: var(--primary-soft); color: var(--primary);
+    font-family: "Cascadia Code", Consolas, monospace; font-size: 13px; font-weight: 700;
+    padding: 4px 11px; border-radius: 8px; cursor: pointer; transition: all .15s;
+  }
+  .pos-chip:hover, .pos-chip.active { background: var(--primary); color: #fff; border-color: var(--primary); transform: translateY(-1px); }
+  .pos-empty { color: var(--text-muted); font-size: 13px; }
+  .pos-note { margin-top: 9px; font-size: 12px; color: var(--text-sub); }
+
+  /* Highlight preview */
+  .preview {
+    border: 1px solid var(--border); border-radius: 10px; padding: 14px 15px;
+    background: #fcfdff; min-height: 86px; white-space: pre-wrap; word-break: break-word;
+    line-height: 2.1; font-size: 15px;
+  }
+  .preview .hit {
+    background: #fff0c2; color: #7c4a03; font-weight: 600;
+    cursor: pointer; transition: background .15s;
+  }
+  .preview .hit-start { border-left: 2px solid var(--accent); }
+  .preview .hit-end { border-right: 2px solid var(--accent); border-radius: 0 3px 3px 0; }
+  .preview .hit.active, .preview .hit:hover { background: #ffd873; }
+  .hit-idx {
+    display: inline-block; font-family: Consolas, monospace; font-size: 10px; font-weight: 700;
+    color: #fff; background: var(--accent); border-radius: 4px; padding: 0 4px;
+    margin-right: 1px; vertical-align: 1px; line-height: 1.5; cursor: pointer;
+  }
+  .hit-idx:hover, .hit-idx.active { background: var(--primary); }
+  .warn-note {
+    margin-top: 10px; padding: 9px 12px; border-radius: 8px; font-size: 12.5px;
+    background: var(--accent-soft); border: 1px solid #f6dfa8; color: #92530a;
+  }
+
+  /* Terminal */
+  .terminal { background: var(--term-bg); color: var(--term-text); font-family: "Cascadia Code", Consolas, "Courier New", monospace; font-size: 12.5px; }
+  .term-head {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 10px 14px; background: #252526; border-bottom: 1px solid #333;
+  }
+  .dots { display: flex; gap: 6px; }
+  .dots i { width: 10px; height: 10px; border-radius: 50%; display: block; }
+  .dots i:nth-child(1) { background: #ff5f56; }
+  .dots i:nth-child(2) { background: #ffbd2e; }
+  .dots i:nth-child(3) { background: #27c93f; }
+  .term-title { color: #9d9d9d; font-size: 12px; }
+  .term-body { padding: 14px 16px; min-height: 120px; white-space: pre-wrap; word-break: break-all; line-height: 1.85; }
+  .t-prompt { color: #4ec9b0; }
+  .t-input { color: #ce9178; }
+  .t-out { color: #d4d4d4; }
+  .t-empty { color: #f48771; }
+  .t-num { color: #b5cea8; font-weight: 700; }
+  .t-list { color: #c586c0; }
+  .term-copy { background: #333; color: #ccc; border: 1px solid #444; border-radius: 6px; padding: 4px 9px; font-size: 11px; cursor: pointer; }
+  .term-copy:hover { background: #444; color: #fff; }
+
+  /* Loop table */
+  .table-scroll { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 12.5px; font-family: "Cascadia Code", Consolas, monospace; }
+  th, td { padding: 8px 12px; text-align: left; border-bottom: 1px solid var(--border); white-space: nowrap; }
+  th { background: var(--card-soft); color: var(--text-sub); font-weight: 600; font-size: 11.5px; }
+  tr:last-child td { border-bottom: none; }
+  tr.break-row { background: var(--danger-soft); color: var(--danger); }
+  td .ok-val { color: var(--success); font-weight: 700; }
+  td .add-val { color: var(--primary); font-weight: 700; }
+  .table-empty { padding: 20px; text-align: center; color: var(--text-muted); font-size: 13px; }
+
+  /* Code block */
+  details.code-details { margin-top: 18px; }
+  details summary {
+    cursor: pointer; font-weight: 600; font-size: 13px; color: var(--text-sub);
+    padding: 10px 14px; background: var(--card); border: 1px solid var(--border);
+    border-radius: 10px; list-style: none; display: flex; align-items: center; gap: 8px;
+  }
+  details summary::-webkit-details-marker { display: none; }
+  details summary::before { content: "▸"; color: var(--primary); transition: transform .15s; }
+  details[open] summary::before { transform: rotate(90deg); }
+  .py-code {
+    background: var(--term-bg); color: #d4d4d4; border-radius: 10px; margin-top: 8px;
+    padding: 14px 16px; overflow-x: auto; font-family: "Cascadia Code", Consolas, monospace;
+    font-size: 12.5px; line-height: 1.8; border: 1px solid #333;
+  }
+  .py-k { color: #c586c0; } .py-f { color: #dcdcaa; } .py-s { color: #ce9178; }
+  .py-c { color: #6a9955; } .py-v { color: #9cdcfe; } .py-n { color: #b5cea8; }
+
+  .toast {
+    position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(20px);
+    background: #1e2436; color: #fff; padding: 9px 18px; border-radius: 999px;
+    font-size: 13px; opacity: 0; pointer-events: none; transition: all .22s; z-index: 99;
+    box-shadow: var(--shadow-lg);
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  @media (max-width: 920px) {
+    .grid { grid-template-columns: 1fr; }
+    .wrap { padding: 18px 14px 36px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="header">
+    <div class="title-row">
+      <div class="logo">&gt;_</div>
+      <div>
+        <h1>Python 文字查找可视化面板</h1>
+        <p class="subtitle">还原 <code>count()</code> 统计 + <code>find()</code> 循环定位全部位置的运行过程</p>
+      </div>
+    </div>
+    <div class="badges">
+      <span class="badge"><b>1-based</b> 位置编号（nume + 1）</span>
+      <span class="badge"><b>start = nume + 1</b> 忠实还原</span>
+      <span class="badge"><b>Unicode</b> 字符计数</span>
+    </div>
+  </div>
+
+  <div class="grid">
+    <!-- 左列：输入 -->
+    <div class="col">
+      <section class="card">
+        <div class="card-head">
+          <div class="card-title"><span class="step">1</span>输入内容</div>
+          <span class="hint">对应 input() 提示</span>
+        </div>
+        <div class="card-body">
+          <div class="label-row">
+            <label class="field-label" for="textInput">请输入文字</label>
+            <span class="code-tag">user_input</span>
+          </div>
+          <textarea id="textInput" placeholder="在这里输入一段文字，例如：Python 中的 find 方法用于查找位置，find 只会返回首次出现的位置……"></textarea>
+          <div class="label-row" style="margin-top:10px;margin-bottom:0">
+            <span class="hint" id="charStat">0 个字符</span>
+            <div class="presets" style="margin:0">
+              <button class="chip-btn" data-sample="demo">示例文本</button>
+              <button class="chip-btn" data-sample="repeat">重叠测试</button>
+              <button class="chip-btn" id="clearText">清空</button>
+            </div>
+          </div>
+
+          <div class="label-row" style="margin-top:18px">
+            <label class="field-label" for="keyInput">请输入要查找的字</label>
+            <span class="code-tag">note1</span>
+          </div>
+          <div class="search-row">
+            <input type="text" id="keyInput" placeholder="支持单个字或一段词，如：find" autocomplete="off">
+            <button class="btn btn-ghost btn-sm" id="clearKey" title="清空查找词">清空</button>
+          </div>
+
+          <div class="options">
+            <label class="opt"><input type="checkbox" id="caseOpt" checked> 区分大小写（Python 默认行为）</label>
+            <label class="opt"><input type="checkbox" id="liveOpt" checked> 实时查找</label>
+            <label class="opt" title="勾选后 start = nume + len(note1)，使位置数量与 count() 一致"><input type="checkbox" id="alignOpt"> 与 count() 对齐（跳过重叠）</label>
+          </div>
+
+          <div class="actions">
+            <button class="btn btn-primary" id="runBtn">▶ 运行查找 <kbd>Ctrl+Enter</kbd></button>
+            <button class="btn btn-ghost" id="copyOutBtn">复制输出</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <div class="card-title"><span class="step">2</span>位置可视化</div>
+          <span class="hint">点击序号可定位对应高亮</span>
+        </div>
+        <div class="card-body">
+          <div class="preview" id="preview"><span style="color:var(--text-muted)">运行查找后，命中内容会在此处高亮标注……</span></div>
+        </div>
+      </section>
+    </div>
+
+    <!-- 右列：结果 -->
+    <div class="col">
+      <section class="card">
+        <div class="card-head">
+          <div class="card-title"><span class="step">3</span>运行结果</div>
+          <span class="status-pill empty" id="statusPill"><span class="dot"></span>等待输入</span>
+        </div>
+        <div class="card-body">
+          <div class="stats">
+            <div class="stat">
+              <div class="stat-label">出现次数 <code>n = user.count(note1)</code>（非重叠）</div>
+              <div class="stat-value none" id="countVal">—</div>
+            </div>
+            <div class="stat">
+              <div class="stat-label">位置列表 <code>number</code> 长度（从 1 开始）</div>
+              <div class="stat-value none" id="posSummary">—</div>
+            </div>
+          </div>
+          <div class="pos-list" id="posList"><span class="pos-empty">暂无匹配位置</span></div>
+          <div class="pos-note" id="posNote">位置编号 = find() 返回下标 nume + 1，与截图代码完全一致。</div>
+          <div class="warn-note" id="warnNote" style="display:none"></div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <div class="card-title"><span class="step">4</span>控制台输出</div>
+          <span class="hint">按 Python print() 格式模拟</span>
+        </div>
+        <div class="terminal">
+          <div class="term-head">
+            <div style="display:flex;align-items:center;gap:12px">
+              <div class="dots"><i></i><i></i><i></i></div>
+              <span class="term-title">python finder.py</span>
+            </div>
+            <button class="term-copy" id="termCopy">复制</button>
+          </div>
+          <div class="term-body" id="termBody"></div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <div class="card-title"><span class="step">5</span>while True 循环推演</div>
+          <span class="hint">start = nume + 1 避免死循环</span>
+        </div>
+        <div class="table-scroll" id="traceWrap">
+          <div class="table-empty">输入文字与查找词后，这里会逐步展示 find(note1, start) 的每次调用。</div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <details class="code-details">
+    <summary>对照原始 Python 代码与逻辑说明</summary>
+    <div class="py-code"><pre><span class="py-v">user_input</span> = <span class="py-f">input</span>(<span class="py-s">"请输入文字: "</span>)
+<span class="py-k">if not</span> user_input:
+    <span class="py-f">print</span>(<span class="py-s">"您没有输入任何文字！"</span>)
+<span class="py-k">else</span>:
+    user = user_input
+    note1 = <span class="py-f">input</span>(<span class="py-s">"请输入要查找的字: "</span>)
+    n = user.<span class="py-f">count</span>(note1)  <span class="py-c"># 统计出现次数（非重叠）</span>
+    <span class="py-f">print</span>(<span class="py-s">f"文中出现{note1}的次数为: {n}"</span>)
+    <span class="py-k">if</span> n &gt;= <span class="py-n">1</span>:
+        start = <span class="py-n">0</span>
+        number = []
+        <span class="py-k">while True</span>:  <span class="py-c"># 弥补 find 只能查找首次出现位置的问题</span>
+            nume = user.<span class="py-f">find</span>(note1, start)
+            <span class="py-k">if</span> nume == -<span class="py-n">1</span>:
+                <span class="py-k">break</span>
+            number.<span class="py-f">append</span>(nume + <span class="py-n">1</span>)
+            start = nume + <span class="py-n">1</span>
+        <span class="py-f">print</span>(<span class="py-s">f"{note1}在文中的位置为: {number}"</span>)
+    <span class="py-k">else</span>:
+        <span class="py-f">print</span>(<span class="py-s">f"文中没有'{note1}'"</span>)</pre></div>
+    <p class="hint" style="margin:8px 2px 0">
+      细节提示：原代码中 <code>count()</code> 按「非重叠」统计，而 <code>find()</code> 循环用 <code>start = nume + 1</code> 允许重叠。查找 <code>aa</code> 这类可自重叠的词时，两者数量可能不同；勾选「与 count() 对齐」即可改为 <code>start = nume + len(note1)</code>。<br>
+      其它扩展：字符计数按 Unicode 码点计算（与 Python str 下标一致，emoji 只算 1 个字符）；可关闭「区分大小写」；命中词高亮、位置标签与循环推演表为额外可视化辅助。
+    </p>
+  </details>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function () {
+  const $ = id => document.getElementById(id);
+  const textInput = $('textInput'), keyInput = $('keyInput');
+  const caseOpt = $('caseOpt'), liveOpt = $('liveOpt'), alignOpt = $('alignOpt');
+  const preview = $('preview'), termBody = $('termBody'), traceWrap = $('traceWrap');
+  const statusPill = $('statusPill'), countVal = $('countVal'), posSummary = $('posSummary'), posList = $('posList'), posNote = $('posNote'), charStat = $('charStat'), warnNote = $('warnNote');
+  let lastOutput = '', activePos = null;
+
+  const SAMPLES = {
+    demo: 'Python 中的 find() 方法用于查找子字符串，find() 只返回首次出现的位置；借助循环，find 可以找出所有位置。Python 真方便！',
+    repeat: 'aaaaaa：按原代码逻辑逐位查找，count() 与位置列表会出现不一致，这是重叠匹配的典型例子。'
+  };
+
+  function toast(msg) {
+    const t = $('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(t._timer);
+    t._timer = setTimeout(() => t.classList.remove('show'), 1800);
+  }
+
+  // 将字符串转为 Unicode 码点数组，与 Python str 的字符下标保持一致
+  function toCodePoints(str) { return Array.from(str); }
+
+  function normalize(str) {
+    return caseOpt.checked ? str : str.toLocaleLowerCase();
+  }
+
+  // 模拟 Python 的 str.find(needle, start)
+  function pyFind(hay, needle, start) {
+    if (start < 0) start = 0;
+    if (start > hay.length) return -1;
+    if (needle.length === 0) return start;
+    for (let i = start; i + needle.length <= hay.length; i++) {
+      let ok = true;
+      for (let j = 0; j < needle.length; j++) {
+        if (hay[i + j] !== needle[j]) { ok = false; break; }
+      }
+      if (ok) return i;
+    }
+    return -1;
+  }
+
+  function esc(s) {
+    return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  }
+
+  function setStatus(type, text) {
+    statusPill.className = 'status-pill ' + type;
+    statusPill.innerHTML = '<span class="dot"></span>' + text;
+  }
+
+  function renderTerminal(lines) {
+    termBody.innerHTML = lines.join('\n');
+  }
+
+  function renderPreview(cps, positions, needleLen) {
+    if (!cps.length) {
+      preview.innerHTML = '<span style="color:var(--text-muted)">文字为空，没有可展示的内容……</span>';
+      return;
+    }
+    const starts = new Map();
+    positions.forEach((p1, idx) => {
+      const s = p1 - 1;
+      if (!starts.has(s)) starts.set(s, []);
+      starts.get(s).push(idx + 1);
+    });
+    let html = '';
+    for (let i = 0; i < cps.length; i++) {
+      const list = starts.get(i);
+      if (list) list.forEach(idx => { html += '<span class="hit-idx" data-idx="' + idx + '">' + idx + '</span>'; });
+      let owner = null;
+      for (const p1 of positions) {
+        const s = p1 - 1;
+        if (s <= i && i < s + needleLen && (owner === null || s >= owner.s)) owner = { s, idx: p1 };
+      }
+      if (owner) {
+        const isStart = starts.has(i);
+        const nextCovered = positions.some(p1 => p1 - 1 <= i + 1 && i + 1 < p1 - 1 + needleLen);
+        html += '<span class="hit' + (isStart ? ' hit-start' : '') + (nextCovered ? '' : ' hit-end') + '" data-idx="' + owner.idx + '">' + esc(cps[i]) + '</span>';
+      } else {
+        html += esc(cps[i]);
+      }
+    }
+    preview.innerHTML = html;
+  }
+
+  function renderTrace(rows) {
+    if (!rows.length) {
+      traceWrap.innerHTML = '<div class="table-empty">输入文字与查找词后，这里会逐步展示 find(note1, start) 的每次调用。</div>';
+      return;
+    }
+    let html = '<table><thead><tr><th>轮次</th><th>start</th><th>nume = find(note1, start)</th><th>nume + 1</th><th>下一轮 start</th></tr></thead><tbody>';
+    rows.forEach(r => {
+      if (r.break) {
+        html += '<tr class="break-row"><td>' + r.step + '</td><td>' + r.start + '</td><td>-1（未找到）</td><td>—</td><td>break 跳出循环</td></tr>';
+      } else {
+        html += '<tr><td>' + r.step + '</td><td>' + r.start + '</td><td><span class="ok-val">' + r.nume + '</span></td><td><span class="add-val">' + (r.nume + 1) + '</span></td><td>' + r.nextStart + '</td></tr>';
+      }
+    });
+    html += '</tbody></table>';
+    traceWrap.innerHTML = html;
+  }
+
+  function focusPosition(pos) {
+    activePos = pos;
+    document.querySelectorAll('.pos-chip').forEach(el => el.classList.toggle('active', Number(el.dataset.pos) === pos));
+    document.querySelectorAll('.preview .hit').forEach(el => el.classList.toggle('active', Number(el.dataset.idx) === pos));
+    const hit = preview.querySelector('.hit-idx[data-idx="' + pos + '"]') || preview.querySelector('.hit[data-idx="' + pos + '"]');
+    if (hit) hit.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  }
+
+  function run() {
+    const raw = textInput.value;
+    const key = keyInput.value;
+    const cps = toCodePoints(raw);
+    const promptText = (s, max) => s.length > max ? s.slice(0, max) + '…' : s;
+    charStat.textContent = cps.length + ' 个字符';
+
+    // if not user_input: print("您没有输入任何文字！")
+    if (!raw) {
+      warnNote.style.display = 'none';
+      setStatus('empty', '未输入文字');
+      countVal.textContent = '—'; countVal.className = 'stat-value none';
+      posSummary.textContent = '—'; posSummary.className = 'stat-value none';
+      posList.innerHTML = '<span class="pos-empty">暂无匹配位置</span>';
+      posNote.textContent = '先输入一段文字，再输入要查找的字。';
+      preview.innerHTML = '<span style="color:var(--text-muted)">文字为空，没有可展示的内容……</span>';
+      renderTrace([]);
+      renderTerminal([
+        '<span class="t-prompt">请输入文字: </span>',
+        '<span class="t-empty">您没有输入任何文字！</span>'
+      ]);
+      lastOutput = '请输入文字: \n您没有输入任何文字！';
+      return;
+    }
+
+    // 查找词为空：给出友好提示，避免 Python 中空串语义造成误解
+    if (!key) {
+      warnNote.style.display = 'none';
+      setStatus('empty', '请输入查找词');
+      countVal.textContent = '—'; countVal.className = 'stat-value none';
+      posSummary.textContent = '—'; posSummary.className = 'stat-value none';
+      posList.innerHTML = '<span class="pos-empty">请先填写要查找的字</span>';
+      posNote.textContent = '这里需要输入 note1；Python 中空字符串查找会返回每个字符间隙位置，通常不是期望结果。';
+      renderPreview(cps, [], 0);
+      renderTrace([]);
+      renderTerminal([
+        '<span class="t-prompt">请输入文字: </span><span class="t-input">' + esc(promptText(raw, 60)) + '</span>',
+        '<span class="t-prompt">请输入要查找的字: </span>',
+        '<span class="t-empty">请先输入要查找的字（note1 不能为空）</span>'
+      ]);
+      lastOutput = '请输入要查找的字: \n请先输入要查找的字（note1 不能为空）';
+      return;
+    }
+
+    const hay = toCodePoints(normalize(raw));
+    const needle = toCodePoints(normalize(key));
+    const number = [];
+    const trace = [];
+    const step = alignOpt.checked ? Math.max(1, needle.length) : 1;
+    let start = 0, round = 1;
+
+    // n = user.count(note1)：Python count() 统计非重叠出现次数
+    let n = 0, cStart = 0;
+    while (true) {
+      const idx = pyFind(hay, needle, cStart);
+      if (idx === -1) break;
+      n++;
+      cStart = idx + Math.max(1, needle.length);
+    }
+
+    // while True: nume = user.find(note1, start); number.append(nume + 1); start = nume + 1
+    while (true) {
+      const nume = pyFind(hay, needle, start);
+      if (nume === -1) {
+        trace.push({ step: round++, start, break: true });
+        break;
+      }
+      number.push(nume + 1);
+      const nextStart = nume + step;
+      trace.push({ step: round++, start, nume, nextStart });
+      start = nextStart;
+    }
+
+    const outCount = '文中出现' + key + '的次数为: ' + n;
+    const outPos = n >= 1
+      ? key + '在文中的位置为: [' + number.join(', ') + ']'
+      : "文中没有'" + key + "'";
+    lastOutput = '请输入文字: ' + raw + '\n请输入要查找的字: ' + key + '\n' + outCount + '\n' + outPos;
+
+    renderTerminal([
+      '<span class="t-prompt">请输入文字: </span><span class="t-input">' + esc(promptText(raw, 60)) + '</span>',
+      '<span class="t-prompt">请输入要查找的字: </span><span class="t-input">' + esc(key) + '</span>',
+      '<span class="t-out">文中出现' + esc(key) + '的次数为: <span class="t-num">' + n + '</span></span>',
+      '<span class="t-out">' + (n >= 1 ? esc(key) + '在文中的位置为: <span class="t-list">[' + number.join(', ') + ']</span>' : '<span class="t-empty">' + esc(outPos) + '</span>') + '</span>'
+    ]);
+
+    if (n >= 1) {
+      setStatus('ok', '找到 ' + n + ' 处匹配');
+      countVal.textContent = n; countVal.className = 'stat-value hit';
+      posSummary.textContent = number.length + ' 个';
+      posSummary.className = number.length === n ? 'stat-value hit' : 'stat-value warn';
+      posList.innerHTML = number.map(p => '<button class="pos-chip" data-pos="' + p + '">' + p + '</button>').join('');
+      posNote.textContent = '位置编号 = nume + 1（1 基）。点击任一编号，可在上方文字与推演表中对应查看。' + (caseOpt.checked ? '' : ' 当前已关闭「区分大小写」，这是扩展选项。');
+      renderPreview(cps, number, needle.length);
+    } else {
+      setStatus('miss', '未找到匹配');
+      countVal.textContent = '0'; countVal.className = 'stat-value none';
+      posSummary.textContent = '0 个'; posSummary.className = 'stat-value none';
+      posList.innerHTML = '<span class="pos-empty">文中没有「' + esc(key) + '」</span>';
+      posNote.textContent = 'n = 0，程序进入 else 分支：文中没有\'' + key + '\'。' + (caseOpt.checked ? ' 可尝试关闭「区分大小写」再试。' : '');
+      renderPreview(cps, [], needle.length);
+    }
+    if (number.length !== n) {
+      warnNote.style.display = 'block';
+      warnNote.innerHTML = '<b>发现重叠差异：</b>count() 统计非重叠次数为 <b>' + n + '</b>，而原代码的 <code>start = nume + 1</code> 找出了 <b>' + number.length + '</b> 个位置（允许重叠）。勾选「与 count() 对齐」可改为 <code>start = nume + len(note1)</code>。';
+    } else {
+      warnNote.style.display = 'none';
+    }
+    renderTrace(trace);
+    activePos = null;
+  }
+
+  function copyText(text, label) {
+    if (!text) { toast('暂无输出可复制'); return; }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(() => toast(label + '已复制')).catch(() => fallback());
+    } else fallback();
+    function fallback() {
+      const ta = document.createElement('textarea');
+      ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); toast(label + '已复制'); } catch (e) { toast('复制失败，请手动选择'); }
+      document.body.removeChild(ta);
+    }
+  }
+
+  // 事件绑定
+  textInput.addEventListener('input', () => { charStat.textContent = toCodePoints(textInput.value).length + ' 个字符'; if (liveOpt.checked) run(); });
+  keyInput.addEventListener('input', () => { if (liveOpt.checked) run(); });
+  caseOpt.addEventListener('change', run);
+  alignOpt.addEventListener('change', run);
+  $('runBtn').addEventListener('click', run);
+  $('clearText').addEventListener('click', () => { textInput.value = ''; run(); textInput.focus(); });
+  $('clearKey').addEventListener('click', () => { keyInput.value = ''; run(); keyInput.focus(); });
+  $('copyOutBtn').addEventListener('click', () => copyText(lastOutput, '运行结果'));
+  $('termCopy').addEventListener('click', () => copyText(lastOutput, '控制台输出'));
+  document.querySelectorAll('[data-sample]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      textInput.value = SAMPLES[btn.dataset.sample];
+      keyInput.value = btn.dataset.sample === 'repeat' ? 'aa' : 'find';
+      caseOpt.checked = true;
+      run();
+    });
+  });
+  posList.addEventListener('click', e => { const b = e.target.closest('.pos-chip'); if (b) focusPosition(Number(b.dataset.pos)); });
+  preview.addEventListener('click', e => { const h = e.target.closest('.hit, .hit-idx'); if (h) focusPosition(Number(h.dataset.idx)); });
+  document.addEventListener('keydown', e => {
+    if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); run(); }
+  });
+
+  // 初次加载填入示例，直接呈现完整效果
+  textInput.value = SAMPLES.demo;
+  keyInput.value = 'find';
+  run();
+})();
+</script>
+</body>
+</html>
