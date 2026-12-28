@@ -1,3 +1,7 @@
+![Python](https://img.shields.io/badge/Python-3.8+-blue?logo=python&logoColor=white)
+![HTML](https://img.shields.io/badge/HTML-83.2%25-orange?logo=html5&logoColor=white)
+![License](https://img.shields.io/badge/License-MIT-yellow)
+
 # 文本字符查找工具
 
 本地文本字符查找工具，显示出现次数和位置，双击即用。
